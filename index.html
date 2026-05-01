@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebCraft — Buy Your Website</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #05050a;
+  --accent: #8b5cf6;
+  --accent2: #c084fc;
+  --gold: #fbbf24;
+  --text: #f5f5ff;
+  --muted: #6b6b88;
+  --border: rgba(255,255,255,0.07);
+  --card: #0f0f1a;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+#cursor {
+  position: fixed; top: 0; left: 0; z-index: 9999;
+  pointer-events: none;
+  width: 12px; height: 12px;
+  background: var(--accent2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width .2s, height .2s, background .2s;
+  mix-blend-mode: screen;
+}
+#cursor-ring {
+  position: fixed; top: 0; left: 0; z-index: 9998;
+  pointer-events: none;
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(196,132,252,0.5);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.12s ease, width .3s, height .3s, border-color .3s;
+}
+body:has(.pricing-card:hover) #cursor { width: 20px; height: 20px; background: var(--gold); }
+body:has(.pricing-card:hover) #cursor-ring { width: 60px; height: 60px; border-color: var(--gold); }
+
+/* BG BLOBS */
+.blob {
+  position: fixed; border-radius: 50%;
+  filter: blur(80px); pointer-events: none; z-index: 0;
+}
+.blob-1 { width: 500px; height: 500px; background: rgba(139,92,246,0.12); top: -100px; left: -100px; }
+.blob-2 { width: 400px; height: 400px; background: rgba(192,132,252,0.08); bottom: -100px; right: -100px; }
+.blob-3 { width: 300px; height: 300px; background: rgba(251,191,36,0.05); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; width: 100%; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 3rem;
+  background: rgba(5,5,10,0.7);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-family: 'Syne', sans-serif; font-weight: 900; font-size: 1.5rem;
+  background: linear-gradient(135deg, #a78bfa, #c084fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+}
+.nav-pill {
+  font-size: 0.8rem; color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 0.4rem 1rem; border-radius: 999px;
+  background: rgba(255,255,255,0.03);
+}
+
+/* HERO */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  padding: 6rem 2rem 4rem;
+}
+.eyebrow {
+  font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--accent2); margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.eyebrow::before, .eyebrow::after {
+  content: ''; display: block; width: 30px; height: 1px; background: var(--accent2); opacity: 0.4;
+}
+h1 {
+  font-family: 'Syne', sans-serif; font-weight: 900;
+  font-size: clamp(3rem, 7vw, 6rem); line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 1.5rem;
+}
+h1 .line-glow {
+  background: linear-gradient(135deg, #a78bfa 0%, #f0abfc 50%, #fbbf24 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 1.1rem; color: var(--muted); max-width: 480px;
+  line-height: 1.7; margin-bottom: 3rem;
+}
+.scroll-hint {
+  position: absolute; bottom: 2.5rem;
+  font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em;
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  animation: bob 2s ease-in-out infinite;
+}
+.scroll-hint::after {
+  content: ''; width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--muted), transparent);
+}
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+/* PRICING SECTION */
+.pricing-section {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 4rem 2rem;
+}
+.section-label {
+  font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 1rem;
+}
+
+/* THE MAGNETIC CARD */
+.pricing-card {
+  position: relative;
+  width: min(520px, 90vw);
+  background: var(--card);
+  border: 1px solid rgba(139,92,246,0.25);
+  border-radius: 28px;
+  padding: 3rem;
+  overflow: hidden;
+  cursor: none;
+  transition: border-color 0.3s;
+}
+.pricing-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(139,92,246,0.18) 0%, transparent 65%);
+  pointer-events: none;
+  transition: opacity 0.3s;
+  opacity: 0;
+}
+.pricing-card:hover::before { opacity: 1; }
+.pricing-card:hover { border-color: rgba(192,132,252,0.5); }
+
+/* Shine sweep */
+.pricing-card::after {
+  content: '';
+  position: absolute; top: -100%; left: -60%;
+  width: 40%; height: 300%;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.04) 50%, transparent 60%);
+  transform: skewX(-15deg);
+  transition: left 0.6s ease;
+  pointer-events: none;
+}
+.pricing-card:hover::after { left: 130%; }
+
+.card-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.plan-badge {
+  font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+  background: rgba(139,92,246,0.15); color: var(--accent2);
+  border: 1px solid rgba(139,92,246,0.3);
+  padding: 0.35rem 0.8rem; border-radius: 999px;
+}
+.first-free-badge {
+  font-size: 0.7rem; letter-spacing: 0.1em;
+  background: rgba(251,191,36,0.12); color: var(--gold);
+  border: 1px solid rgba(251,191,36,0.25);
+  padding: 0.35rem 0.8rem; border-radius: 999px;
+  animation: pulse-gold 2.5s ease-in-out infinite;
+}
+@keyframes pulse-gold {
+  0%,100% { box-shadow: 0 0 0 0 rgba(251,191,36,0); }
+  50% { box-shadow: 0 0 0 6px rgba(251,191,36,0.08); }
+}
+.price-display {
+  display: flex; align-items: flex-end; gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.price-dollar {
+  font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700;
+  color: var(--muted); padding-bottom: 1rem;
+}
+.price-amount {
+  font-family: 'Syne', sans-serif; font-weight: 900;
+  font-size: 5.5rem; line-height: 1;
+  background: linear-gradient(135deg, #f5f5ff, #a78bfa);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -4px;
+  transition: all 0.4s;
+}
+.price-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 2.5rem; }
+
+/* features */
+.features { list-style: none; margin-bottom: 2.5rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.features li {
+  display: flex; align-items: center; gap: 0.75rem;
+  font-size: 0.95rem; color: #cccce0;
+}
+.check {
+  width: 18px; height: 18px; flex-shrink: 0;
+  background: rgba(139,92,246,0.2); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--accent2);
+}
+
+/* CTA BUTTON */
+.cta-btn {
+  width: 100%; padding: 1.1rem;
+  border: none; border-radius: 14px; cursor: none;
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+  letter-spacing: 0.03em;
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  color: #fff;
+  position: relative; overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 0 0 0 rgba(139,92,246,0);
+}
+.cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(139,92,246,0.4);
+}
+.cta-btn:active { transform: translateY(0); }
+.cta-btn span { position: relative; z-index: 1; }
+.cta-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, #9333ea, #c084fc);
+  opacity: 0; transition: opacity 0.3s;
+}
+.cta-btn:hover::before { opacity: 1; }
+
+.divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+.contact-note {
+  text-align: center; font-size: 0.82rem; color: var(--muted); line-height: 1.6;
+}
+.contact-note a {
+  color: var(--accent2); text-decoration: none;
+  border-bottom: 1px solid rgba(192,132,252,0.3);
+  transition: border-color 0.2s;
+}
+.contact-note a:hover { border-color: var(--accent2); }
+
+/* TOAST */
+#toast-container {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+  display: flex; flex-direction: column; gap: 0.75rem;
+  pointer-events: none;
+}
+.toast {
+  padding: 1rem 1.4rem;
+  border-radius: 14px;
+  font-size: 0.88rem; font-weight: 500;
+  display: flex; align-items: center; gap: 0.75rem;
+  min-width: 280px; max-width: 360px;
+  backdrop-filter: blur(20px);
+  border: 1px solid;
+  pointer-events: all;
+  animation: slideIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  position: relative;
+}
+.toast.success { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); color: #6ee7b7; }
+.toast.info    { background: rgba(139,92,246,0.12); border-color: rgba(139,92,246,0.3); color: #c4b5fd; }
+.toast.warning { background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.3); color: #fde68a; }
+.toast-icon { font-size: 1rem; flex-shrink: 0; }
+.toast-body { flex: 1; }
+.toast-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; margin-bottom: 2px; }
+.toast-msg { font-size: 0.8rem; opacity: 0.75; }
+.toast-close {
+  background: none; border: none; color: inherit; opacity: 0.5;
+  cursor: pointer; font-size: 1rem; padding: 0 0.2rem;
+  transition: opacity .2s; pointer-events: all;
+}
+.toast-close:hover { opacity: 1; }
+.toast-bar {
+  position: absolute; bottom: 0; left: 0;
+  height: 2px; border-radius: 0 0 14px 14px;
+  animation: drain 3.5s linear forwards;
+}
+.toast.success .toast-bar { background: #10b981; }
+.toast.info    .toast-bar { background: #8b5cf6; }
+.toast.warning .toast-bar { background: #fbbf24; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(40px) scale(0.95); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes drain { from { width: 100%; } to { width: 0%; } }
+.toast.hiding {
+  animation: slideOut 0.3s ease forwards;
+}
+@keyframes slideOut {
+  to { opacity: 0; transform: translateX(40px) scale(0.95); max-height: 0; padding: 0; margin: 0; }
+}
+
+/* claim state */
+.claimed .price-amount { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+.claimed .plan-badge { background: rgba(251,191,36,0.15); color: var(--gold); border-color: rgba(251,191,36,0.3); }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<nav>
+  <div class="logo">WebCraft</div>
+  <div class="nav-pill">✦ Professional Web Studios</div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">Custom Websites</div>
+  <h1>
+    We build websites<br>
+    <span class="line-glow">that actually work.</span>
+  </h1>
+  <p class="hero-sub">
+    Hand-crafted, pixel-perfect websites designed to convert visitors into customers. One price. No surprises.
+  </p>
+  <div class="scroll-hint">scroll</div>
+</section>
+
+<section class="pricing-section" id="pricing">
+  <div class="section-label">Pricing</div>
+
+  <div class="pricing-card" id="pricingCard">
+    <div class="card-top">
+      <div class="plan-badge" id="planBadge">Standard Plan</div>
+      <div class="first-free-badge" id="freeBadge">✦ First Order Free</div>
+    </div>
+
+    <div class="price-display">
+      <div style="display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:1rem;gap:4px">
+        <span style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);">was</span>
+        <span id="oldPrice" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.6rem;color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(239,68,68,0.7);text-decoration-thickness:2px;">$10</span>
+      </div>
+      <span class="price-dollar" id="priceDollar">$</span>
+      <span class="price-amount" id="priceAmount">0</span>
+    </div>
+    <p class="price-sub" id="priceSub">first website completely free ✦</p>
+
+    <ul class="features">
+      <li><div class="check">✓</div> Custom design tailored to your brand</li>
+      <li><div class="check">✓</div> Mobile-first & fully responsive</li>
+      <li><div class="check">✓</div> SEO optimized out of the box</li>
+      <li><div class="check">✓</div> Fast delivery within 7 days</li>
+      <li><div class="check">✓</div> 1 month of free revisions</li>
+    </ul>
+
+    <button class="cta-btn" id="ctaBtn" onclick="handleClaim()">
+      <span id="btnText">Claim My Free Website →</span>
+    </button>
+
+    <div class="divider"></div>
+    <p class="contact-note" id="contactNote">
+      🎁 Your <strong>first website is completely free.</strong><br>
+      Ready for your second? <a href="https://www.facebook.com/rasik.pokhrel.868969" target="_blank">Contact us on Facebook →</a>
+    </p>
+  </div>
+</section>
+
+<div id="toast-container"></div>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+// Magnetic card effect
+const card = document.getElementById('pricingCard');
+card.addEventListener('mousemove', e => {
+  const r = card.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%';
+  const y = ((e.clientY - r.top)  / r.height * 100).toFixed(1) + '%';
+  card.style.setProperty('--mx', x);
+  card.style.setProperty('--my', y);
+
+  // tilt
+  const cx = e.clientX - r.left - r.width  / 2;
+  const cy = e.clientY - r.top  - r.height / 2;
+  card.style.transform = `perspective(800px) rotateY(${cx * 0.02}deg) rotateX(${-cy * 0.02}deg) translateZ(8px)`;
+});
+card.addEventListener('mouseleave', () => {
+  card.style.transform = 'perspective(800px) rotateY(0deg) rotateX(0deg) translateZ(0)';
+});
+
+// Toast system
+function showToast(type, title, msg, duration = 3500) {
+  const tc = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = { success: '🎉', info: '⚡', warning: '🔔' };
+  t.innerHTML = `
+    <span class="toast-icon">${icons[type]||'✦'}</span>
+    <div class="toast-body">
+      <div class="toast-title">${title}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    <button class="toast-close" onclick="dismissToast(this.parentElement)">✕</button>
+    <div class="toast-bar"></div>
+  `;
+  tc.appendChild(t);
+  setTimeout(() => dismissToast(t), duration);
+}
+function dismissToast(el) {
+  if (!el || el.classList.contains('hiding')) return;
+  el.classList.add('hiding');
+  setTimeout(() => el.remove(), 300);
+}
+
+// Claim state
+let claimed = false;
+function handleClaim() {
+  if (claimed) {
+    showToast('info', 'Already claimed!', 'Contact us on Facebook for more websites.');
+    setTimeout(() => {
+      window.open('https://www.facebook.com/rasik.pokhrel.868969', '_blank');
+    }, 800);
+    return;
+  }
+  claimed = true;
+  card.classList.add('claimed');
+  document.getElementById('priceSub').textContent = 'Claimed! Reach out to get started ✦';
+  document.getElementById('planBadge').textContent = '✦ Free Tier';
+  document.getElementById('freeBadge').style.display = 'none';
+  document.getElementById('btnText').textContent = 'Order Claimed! Contact Us →';
+
+  showToast('success', 'Free website unlocked!', 'Your first website is on us. Message us to get started.');
+  setTimeout(() => showToast('info', 'Next steps', 'Click the button to reach us on Facebook.'), 1200);
+}
+
+// Welcome toast on load
+window.addEventListener('load', () => {
+  setTimeout(() => showToast('warning', 'Limited offer', 'First website free — only for new clients.'), 1000);
+});
+</script>
+</body>
+</html>
